@@ -14,5 +14,5 @@ dependencies {
     api(projects.surfSkillApi.surfSkillApiPaper)
     compileOnly(libs.surf.enchantment.api)
     compileOnlyApi("dev.slne.surf.stats:surf-stats-api:+")
-    compileOnlyApi("dev.slne.surf.core:surf-core-api-common:3.0.0")
+    compileOnlyApi(libs.surf.core.api.common)
 }

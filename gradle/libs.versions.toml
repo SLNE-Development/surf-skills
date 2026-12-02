@@ -1,5 +1,7 @@
 [versions]
 surf-enchantment-api = "+"
+surf-core = "3.0.0"
 
 [libraries]
 surf-enchantment-api = { module = "dev.slne.surf.enchantment:surf-enchantment-api", version.ref = "surf-enchantment-api" }
+surf-core-api-common = { module = "dev.slne.surf.core:surf-core-api-common", version.ref = "surf-core" }
