@@ -5,6 +5,8 @@ import com.github.shynixn.mccoroutine.folia.launch
 import com.github.shynixn.mccoroutine.folia.scope
 import dev.slne.surf.api.core.util.runAtFixedRate
 import dev.slne.surf.api.paper.inventory.framework.register
+import dev.slne.surf.core.api.i18n.SurfTranslationsApi
+import dev.slne.surf.core.api.i18n.TranslationRegistration
 import dev.slne.surf.skill.api.paper.level.reward.rewards.RewardGrantLogger
 import dev.slne.surf.skill.api.paper.player.SkillPlayerManager
 import dev.slne.surf.skill.core.paper.PaperSkillInstance
@@ -28,6 +30,13 @@ import kotlin.time.Duration.Companion.seconds
 
 class PaperMain : SuspendingJavaPlugin() {
     override suspend fun onLoadAsync() {
+        when (val result = SurfTranslationsApi.registerTranslations("skills", javaClass.classLoader)) {
+            is TranslationRegistration.Registered ->
+                result.warnings.forEach { logger.warning("Translation problem: $it") }
+
+            else -> logger.severe("Translations of skills not registered: $result")
+        }
+
         PaperSkillInstance.paperLoader.onLoad()
 
         skillsView.register()

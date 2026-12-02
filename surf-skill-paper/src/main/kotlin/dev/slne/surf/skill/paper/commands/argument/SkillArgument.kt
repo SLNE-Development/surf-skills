@@ -6,7 +6,7 @@ import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.arguments.CustomArgument
 import dev.jorel.commandapi.arguments.StringArgument
-import dev.slne.surf.api.core.messages.adventure.buildText
+import dev.slne.surf.core.api.i18n.SurfTranslationsApi
 import dev.slne.surf.skill.api.paper.Skill
 import dev.slne.surf.skill.api.paper.manager.SkillManager
 
@@ -14,10 +14,7 @@ class SkillArgument(nodeName: String) :
     CustomArgument<Skill, String>(StringArgument(nodeName), { info ->
         SkillManager.getSkillByName(info.input)
             ?: throw CustomArgumentException.fromAdventureComponent(
-                buildText {
-                    appendErrorPrefix()
-                    error("Die Fähigkeit wurde nicht gefunden.")
-                }
+                SurfTranslationsApi.translate(info.sender(), "skills.argument.skill-not-found")
             )
     }) {
     init {

@@ -12,6 +12,7 @@ import dev.slne.surf.api.paper.builder.displayName
 import dev.slne.surf.api.paper.event.register
 import dev.slne.surf.api.paper.extensions.server
 import dev.slne.surf.api.paper.util.BukkitSound
+import dev.slne.surf.core.api.i18n.SurfTranslationsApi
 import dev.slne.surf.skill.api.common.InternalSkillApi
 import dev.slne.surf.skill.api.common.curve.ExperienceCurve
 import dev.slne.surf.skill.api.common.curve.curves.StaticExperienceCurve
@@ -27,18 +28,20 @@ import it.unimi.dsi.fastutil.objects.ObjectList
 import kotlinx.coroutines.withContext
 import net.kyori.adventure.sound.Sound
 import net.kyori.adventure.text.Component
-import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.event.Listener
 import org.bukkit.inventory.ItemType
 import java.util.*
 
+/**
+ * Base of every skill. Its texts are the keys `skills.skill.<name>.name`, `.menu-title` and
+ * `.lore-1` … `.lore-<loreLines>` (namespace `skills`).
+ */
 @OptIn(InternalSkillApi::class)
 abstract class AbstractSkill(
     override val name: String,
     override val niceName: String = name,
     override val material: ItemType,
-    override val displayName: Component,
-    override val lore: LoreBuilder.() -> Unit,
+    private val loreLines: Int = 0,
     override val baseExperience: Int = Skill.BASE_EXPERIENCE,
     override val maxLevel: Int = Skill.MAX_SKILL_LEVEL,
     override val maxExperience: Int = Skill.MAX_EXPERIENCE,
@@ -50,6 +53,13 @@ abstract class AbstractSkill(
     private val _listeners = mutableObjectListOf<Listener>(listeners)
     override val listeners get() = _listeners.freeze()
 
+    private val textKey = "skills.skill.$name"
+
+    override fun displayName(language: String): Component =
+        SurfTranslationsApi.translate(language, "$textKey.name")
+
+    override fun menuTitle(language: String): Component =
+        SurfTranslationsApi.translate(language, "$textKey.menu-title")
 
     open fun getExtraLevels(): ObjectList<SkillLevel> {
         return objectListOf()
@@ -62,60 +72,49 @@ abstract class AbstractSkill(
         val activeAbilities = abilities.filter { it.isActiveAtLevel(level) }
 
         if (hasSettingsApi() && SettingsHook.hasLevelUpMessagesEnabled(uuid)) {
+            val language = SurfTranslationsApi.language(player)
+            fun text(key: String, vararg placeholders: Pair<String, Any?>) =
+                SurfTranslationsApi.translate(language, key, *placeholders)
+
             player.sendText {
                 appendInfoPrefix()
-                spacer("-".repeat(15))
-                variableValue("LEVELUP", TextDecoration.BOLD)
-                spacer("-".repeat(15))
+                append(text("skills.levelup.banner"))
 
                 appendNewInfoPrefixedLine()
 
                 appendNewInfoPrefixedLine()
-                info("Du hast Level ")
-                variableValue(level)
-                info(" in ")
-                append(displayName)
-                info(" erreicht!")
+                append(
+                    text(
+                        "skills.levelup.reached",
+                        "level" to level,
+                        "skill" to this@AbstractSkill.displayName(language)
+                    )
+                )
 
                 if (activeAbilities.isNotEmpty()) {
                     appendNewInfoPrefixedLine()
                     appendNewInfoPrefixedLine()
-                    info("Fähigkeiten:")
+                    append(text("skills.levelup.abilities"))
 
                     activeAbilities.forEach { ability ->
-                        val newValue = ability.getFormattedValue(level)
-                        val isNew = !ability.isActiveAtLevel(level - 1)
-
                         appendNewInfoPrefixedLine()
                         info("  - ")
-                        append(ability.displayName)
-                        info(": ")
-
-                        if (isNew) {
-                            variableValue(newValue)
-                            spacer(" (")
-                            variableValue("NEU!")
-                            spacer(")")
-                        } else {
-                            val oldValue = ability.getFormattedValue(level - 1)
-                            spacer(oldValue)
-                            info(" → ")
-                            variableValue(newValue)
-                        }
+                        append(ability.levelUpValue(level, language))
                     }
                 }
 
                 if (levelRewards.isNotEmpty()) {
                     appendNewInfoPrefixedLine()
                     appendNewInfoPrefixedLine()
-                    info("Belohnungen:")
+                    append(text("skills.levelup.rewards"))
 
                     levelRewards.forEach { reward ->
                         appendNewInfoPrefixedLine()
                         info("  - ")
-                        append(reward.displayName)
+                        append(reward.displayName(language))
 
-                        val descriptionLines = LoreBuilder().apply(reward.description).build()
+                        val descriptionLines =
+                            LoreBuilder().apply { reward.describe(this, language) }.build()
                         descriptionLines.forEach { descriptionLine ->
                             appendNewInfoPrefixedLine()
                             spacer("  ")
@@ -127,9 +126,7 @@ abstract class AbstractSkill(
                 appendNewInfoPrefixedLine()
 
                 appendNewInfoPrefixedLine()
-                spacer("-".repeat(15))
-                variableValue("LEVELUP", TextDecoration.BOLD)
-                spacer("-".repeat(15))
+                append(text("skills.levelup.banner"))
             }
         }
 
@@ -179,53 +176,55 @@ abstract class AbstractSkill(
         return levels
     }
 
-    override fun displayItemStack(progress: SkillExperience) = buildItem(material) {
-        displayName(displayName)
+    override fun displayItemStack(progress: SkillExperience, language: String) = buildItem(material) {
+        fun text(key: String, vararg placeholders: Pair<String, Any?>) =
+            SurfTranslationsApi.translate(language, key, *placeholders)
+
+        displayName(this@AbstractSkill.displayName(language))
 
         val experience = progress.currentExperience
         val currentLevel = experienceCurve.getLevelForExperience(experience)
 
         buildLore {
-            this@AbstractSkill.lore(this)
+            for (index in 1..loreLines) {
+                +text("$textKey.lore-$index")
+            }
             emptyLine()
 
-            line {
-                variableKey("Level: ")
-                variableValue(currentLevel - 1)
-            }
+            +text("skills.item.level", "level" to currentLevel - 1)
 
             if (abilities.isNotEmpty()) {
                 emptyLine()
-                line { variableKey("Fähigkeiten:") }
+                +text("skills.item.abilities")
 
                 abilities.forEach { ability ->
                     val isUnlocked = ability.isActiveAtLevel(currentLevel - 1)
                     emptyLine()
-                    line {
-                        if (isUnlocked) success("✔ ")
-                        else error("✘ ")
-                        append(ability.displayName)
-                        spacer(" (ab Lvl. ${ability.minLevel})")
-                    }
-                    if (ability.description.isNotEmpty()) {
+                    +text(
+                        if (isUnlocked) "skills.item.ability-unlocked" else "skills.item.ability-locked",
+                        "ability" to ability.displayName(language),
+                        "level" to ability.minLevel
+                    )
+
+                    val description = ability.description(language)
+                    if (description != null) {
                         line {
-                            spacer("  ${ability.description}")
+                            spacer("  ")
+                            append(description)
                         }
                     }
                     if (isUnlocked) {
-                        line {
-                            spacer("  Aktuell: ")
-                            variableValue(ability.getFormattedValue(currentLevel - 1))
-                        }
+                        +text(
+                            "skills.item.ability-current",
+                            "value" to ability.getFormattedValue(currentLevel - 1)
+                        )
                     }
                 }
             }
 
             if (!active) {
                 emptyLine()
-                line {
-                    error("Diese Fähigkeit ist derzeit nicht verfügbar")
-                }
+                +text("skills.item.unavailable")
             }
         }
     }
@@ -234,5 +233,31 @@ abstract class AbstractSkill(
         _listeners.forEach { it.register() }
     }
 
-    override fun asComponent() = displayName
+    /** German, for audiences without a language (console, logs). */
+    override fun asComponent() = displayName("de")
+}
+
+/**
+ * The ability's name and its value at [level] in [language]: the new value marked as new if the
+ * ability unlocks at [level], else the change from the previous level.
+ */
+fun SkillAbility.levelUpValue(level: Int, language: String): Component {
+    val newValue = getFormattedValue(level)
+
+    return if (!isActiveAtLevel(level - 1)) {
+        SurfTranslationsApi.translate(
+            language,
+            "skills.ability.value-new",
+            "ability" to displayName(language),
+            "value" to newValue
+        )
+    } else {
+        SurfTranslationsApi.translate(
+            language,
+            "skills.ability.value-upgraded",
+            "ability" to displayName(language),
+            "old" to getFormattedValue(level - 1),
+            "new" to newValue
+        )
+    }
 }

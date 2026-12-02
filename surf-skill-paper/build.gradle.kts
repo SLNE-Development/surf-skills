@@ -8,6 +8,13 @@ plugins {
 
 dependencies {
     api(projects.surfSkillCore.surfSkillCorePaper)
+
+    testImplementation(libs.surf.core.i18n)
+    testImplementation(kotlin("test"))
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 
 surfPaperPluginApi {
@@ -23,7 +30,7 @@ surfPaperPluginApi {
             loadOrder = PaperPluginDescription.RelativeLoadOrder.BEFORE
         )
         registerRequired("surf-rabbitmq-paper")
-        registerSoft("surf-core-paper")
+        registerRequired("surf-core-paper")
         registerSoft("AuxProtect")
         registerSoft("surf-stats-paper")
     }
