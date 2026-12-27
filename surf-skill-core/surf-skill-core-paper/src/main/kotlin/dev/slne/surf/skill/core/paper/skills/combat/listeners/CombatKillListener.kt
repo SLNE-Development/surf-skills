@@ -20,6 +20,7 @@ object CombatKillListener : Listener {
         EntityType.WITHER to 500,
         EntityType.ALLAY to 500,
         EntityType.WARDEN to 400,
+        EntityType.ELDER_GUARDIAN to 400,
 
         EntityType.EVOKER to 50,
         EntityType.VINDICATOR to 50,
@@ -66,7 +67,6 @@ object CombatKillListener : Listener {
         EntityType.PARCHED to 20,
         EntityType.BOGGED to 20,
         EntityType.CAMEL_HUSK to 40,
-        EntityType.NAUTILUS to 5,
         EntityType.ZOMBIE_NAUTILUS to 10,
 
 

@@ -154,7 +154,7 @@ object MiningBlockListener : Listener {
         Material.COPPER_ORE to 60,
         Material.NETHER_QUARTZ_ORE to 60,
         Material.NETHER_GOLD_ORE to 75,
-        Material.GLOWSTONE to 50,
+        Material.GLOWSTONE to 75,
 
         // --- MID ORES ---
         Material.IRON_ORE to 110,
