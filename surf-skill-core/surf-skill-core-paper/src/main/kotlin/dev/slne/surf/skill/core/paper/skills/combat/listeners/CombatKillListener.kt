@@ -16,11 +16,11 @@ import org.bukkit.event.entity.EntityDeathEvent
 
 object CombatKillListener : Listener {
     private val xpMap = mapOf(
+        EntityType.ELDER_GUARDIAN to 2500,
         EntityType.ENDER_DRAGON to 1000,
         EntityType.WITHER to 500,
         EntityType.ALLAY to 500,
         EntityType.WARDEN to 400,
-        EntityType.ELDER_GUARDIAN to 400,
 
         EntityType.EVOKER to 50,
         EntityType.VINDICATOR to 50,
