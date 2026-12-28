@@ -105,6 +105,12 @@ object MiningBlockListener : Listener {
         Material.COBBLESTONE to 4,
         Material.SANDSTONE to 4,
 
+        // --- GROUND VARIANTS ---
+        Material.GRAVEL to 4,
+        Material.SAND to 4,
+        Material.DIRT to 4,
+        Material.GRASS_BLOCK to 4,
+
         // --- MID STONE VARIANTS ---
         Material.DIORITE to 5,
         Material.GRANITE to 5,
