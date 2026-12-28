@@ -7,7 +7,8 @@ object GlobalXPWithPerLevelBarLoreBuilder : ExplanationLoreBuilder {
     override fun LoreBuilder.buildExplanation(
         experience: SkillExperience,
         level: Int,
-        amountOfBars: Int
+        amountOfBars: Int,
+        language: String
     ) {
         val skill = experience.skill
         val currentLevel = experience.currentLevel
@@ -28,7 +29,7 @@ object GlobalXPWithPerLevelBarLoreBuilder : ExplanationLoreBuilder {
             else -> 0
         }
 
-        appendExperienceLine(xpIntoLevel, currentLevelXp)
+        appendExperienceLine(xpIntoLevel, currentLevelXp, language)
 
         appendProgressBar(
             (xpIntoLevel.toDouble() / currentLevelXp.toDouble() * amountOfBars).toInt()

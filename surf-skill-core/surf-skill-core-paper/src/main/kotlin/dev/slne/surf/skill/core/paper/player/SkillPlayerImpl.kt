@@ -2,11 +2,11 @@ package dev.slne.surf.skill.core.paper.player
 
 import com.github.benmanes.caffeine.cache.Caffeine
 import com.sksamuel.aedile.core.expireAfterWrite
-import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.adventure.playSound
 import dev.slne.surf.api.core.util.freeze
 import dev.slne.surf.api.core.util.mutableObjectListOf
 import dev.slne.surf.api.paper.extensions.server
+import dev.slne.surf.core.api.i18n.SurfTranslationsApi
 import dev.slne.surf.skill.api.paper.Skill
 import dev.slne.surf.skill.api.paper.experience.SkillExperience
 import dev.slne.surf.skill.api.paper.manager.SkillManager
@@ -93,23 +93,17 @@ class SkillPlayerImpl(
             val xpInLevel = totalXp - xpForCurrentLevel
             val xpNeeded = xpForNextLevel - xpForCurrentLevel
 
-            player.sendActionBar(buildText {
-                spacer("»")
-                appendSpace()
-                append(experience.skill.displayName)
-                appendSpace()
-                spacer("‖")
-                appendSpace()
-                success("+$newValue XP")
-                appendSpace()
-                spacer("(")
-                variableValue(xpInLevel)
-                spacer("/")
-                variableValue(xpNeeded)
-                spacer(")")
-                appendSpace()
-                spacer("«")
-            })
+            val language = SurfTranslationsApi.language(player)
+            player.sendActionBar(
+                SurfTranslationsApi.translate(
+                    language,
+                    "skills.experience.gained",
+                    "skill" to experience.skill.displayName(language),
+                    "amount" to newValue,
+                    "current" to xpInLevel,
+                    "needed" to xpNeeded
+                )
+            )
         }
     }
 }

@@ -3,8 +3,6 @@
 package dev.slne.surf.skill.core.paper.skills.mining
 
 import com.google.auto.service.AutoService
-import dev.slne.surf.api.core.font.toSmallCaps
-import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.util.objectListOf
 import dev.slne.surf.skill.api.paper.level.SkillLevel
 import dev.slne.surf.skill.api.paper.level.reward.rewards.LevelItemRewards
@@ -27,37 +25,23 @@ import org.bukkit.potion.PotionEffectType
 class MiningSkillImpl : AbstractSkill(
     name = "mining",
     material = ItemType.GOLDEN_PICKAXE,
-    displayName = buildText {
-        primary("Mining".toSmallCaps())
-    },
-    lore = {
-        line {
-            spacer("Dieser Skill ermöglicht es dir, deine Bergbaukünste zu verbessern.")
-        }
-
-        line {
-            spacer("Baue schneller ab, finde wertvollere Erze und meistere die Tiefen der Erde.")
-        }
-    },
+    loreLines = 2,
     listeners = objectListOf(MiningBlockListener, MiningAbilityListener),
     abilities = objectListOf(
         SkillAbility(
-            displayName = buildText { primary("Skillful Extraction".toSmallCaps()) },
-            description = "Spitzhacken verlieren 0% → 50% weniger Haltbarkeit",
+            key = "skills.ability.skillful-extraction",
             minLevel = 1,
             maxValue = 0.50,
             valueFormatter = SkillAbility.percentageFormatter()
         ),
         SkillAbility(
-            displayName = buildText { primary("Spelunking".toSmallCaps()) },
-            description = "Erhalte eine 0% → 20% Chance, 2x Drops von Erzen zu erhalten",
+            key = "skills.ability.spelunking",
             minLevel = 11,
             maxValue = 0.20,
             valueFormatter = SkillAbility.percentageFormatter()
         ),
         SkillAbility(
-            displayName = buildText { primary("Dynamic Mining".toSmallCaps()) },
-            description = "Erhalte eine 0% → 1% Chance beim Abbauen von Stein oder Deepslate für 3 → 12 Sekunden Haste VIII zu erhalten",
+            key = "skills.ability.dynamic-mining",
             minLevel = 21,
             maxValue = 0.01,
             valueFormatter = { value ->

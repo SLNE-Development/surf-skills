@@ -7,7 +7,8 @@ object PerLevelExplanationLoreBuilder : ExplanationLoreBuilder {
     override fun LoreBuilder.buildExplanation(
         experience: SkillExperience,
         level: Int,
-        amountOfBars: Int
+        amountOfBars: Int,
+        language: String
     ) {
         val skill = experience.skill
         val currentLevel = experience.currentLevel
@@ -28,7 +29,7 @@ object PerLevelExplanationLoreBuilder : ExplanationLoreBuilder {
         val percent =
             (xpIntoLevel.toDouble() / currentLevelXp.toDouble() * 100.0).coerceIn(0.0, 100.0)
 
-        appendExperienceLine(xpIntoLevel.toInt(), currentLevelXp)
+        appendExperienceLine(xpIntoLevel.toInt(), currentLevelXp, language)
 
         appendProgressBar(
             (percent / 100.0 * amountOfBars).toInt().coerceIn(0, amountOfBars),

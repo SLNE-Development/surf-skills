@@ -3,8 +3,6 @@
 package dev.slne.surf.skill.core.paper.skills.combat
 
 import com.google.auto.service.AutoService
-import dev.slne.surf.api.core.font.toSmallCaps
-import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.util.objectListOf
 import dev.slne.surf.skill.api.paper.level.SkillLevel
 import dev.slne.surf.skill.api.paper.level.reward.rewards.LevelItemRewards
@@ -29,37 +27,23 @@ import org.bukkit.potion.PotionEffectType
 class CombatSkillImpl : AbstractSkill(
     name = "combat",
     material = ItemType.DIAMOND_SWORD,
-    displayName = buildText {
-        primary("Combat".toSmallCaps())
-    },
-    lore = {
-        line {
-            spacer("Dieser Skill ermöglicht es dir, deine Kampffähigkeiten zu verbessern.")
-        }
-
-        line {
-            spacer("Werde stärker, schneller und tödlicher im Kampf gegen Monster.")
-        }
-    },
+    loreLines = 2,
     listeners = objectListOf(CombatKillListener, CombatAbilityListener),
     abilities = objectListOf(
         SkillAbility(
-            displayName = buildText { primary("Battle Hardened".toSmallCaps()) },
-            description = "Waffen und Rüstungen verlieren 0% → 50% weniger Haltbarkeit",
+            key = "skills.ability.battle-hardened",
             minLevel = 1,
             maxValue = 0.50,
             valueFormatter = SkillAbility.percentageFormatter()
         ),
         SkillAbility(
-            displayName = buildText { primary("Reaper's Fortune".toSmallCaps()) },
-            description = "Erhalte eine 0% → 20% Chance, 2x Drops von Monstern zu erhalten",
+            key = "skills.ability.reapers-fortune",
             minLevel = 11,
             maxValue = 0.20,
             valueFormatter = SkillAbility.percentageFormatter()
         ),
         SkillAbility(
-            displayName = buildText { primary("Strong Impact".toSmallCaps()) },
-            description = "Verursache 0% → 15% mehr Schaden gegen feindliche Kreaturen",
+            key = "skills.ability.strong-impact",
             minLevel = 21,
             maxValue = 0.15,
             valueFormatter = SkillAbility.percentageFormatter()

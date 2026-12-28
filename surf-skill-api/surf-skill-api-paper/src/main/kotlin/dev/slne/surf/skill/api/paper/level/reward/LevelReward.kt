@@ -5,8 +5,11 @@ import net.kyori.adventure.text.Component
 import org.bukkit.entity.Player
 
 interface LevelReward {
-    val displayName: Component
-    val description: LoreBuilder.() -> Unit
+    /** The reward's name rendered in [language] (`de`, `en`). */
+    fun displayName(language: String): Component
+
+    /** Appends the reward's description in [language] to [lore]. */
+    fun describe(lore: LoreBuilder, language: String)
 
     suspend fun grant(player: Player)
 }

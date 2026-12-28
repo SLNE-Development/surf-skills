@@ -2,7 +2,6 @@
 
 package dev.slne.surf.skill.paper.menu
 
-import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.paper.builder.displayName
 import dev.slne.surf.api.paper.inventory.framework.dsl.layout
 import dev.slne.surf.api.paper.inventory.framework.dsl.onItemClick
@@ -14,6 +13,7 @@ import dev.slne.surf.api.paper.inventory.framework.view.pagination.pagination
 import dev.slne.surf.api.paper.inventory.framework.view.settings.PaginationViewRows
 import dev.slne.surf.api.paper.inventory.framework.view.state.get
 import dev.slne.surf.api.paper.inventory.framework.view.state.initialState
+import dev.slne.surf.core.api.i18n.SurfTranslationsApi
 import dev.slne.surf.skill.api.paper.Skill
 import dev.slne.surf.skill.api.paper.experience.SkillExperience
 import io.papermc.paper.datacomponent.DataComponentTypes
@@ -33,13 +33,14 @@ val skillView: AbstractPaginatedSurfView = paginatedSurfView("aaa") {
         elementFactory { context, builder, _, level ->
             val state = skillExperienceState[context]
             val levelState = state.checkLevel(level.level)
+            val language = SurfTranslationsApi.language(context.player)
 
             builder.withItem(levelState.itemType, level.level) {
-                displayName {
-                    primary("Level ${level.level}".toSmallCaps())
-                }
+                displayName(
+                    SurfTranslationsApi.translate(language, "skills.level.name", "level" to level.level)
+                )
 
-                lore(level.buildLore(state))
+                lore(level.buildLore(state, language))
 
                 setData(DataComponentTypes.MAX_STACK_SIZE, Skill.MAX_SKILL_LEVEL)
             }.onItemClick {
@@ -63,7 +64,9 @@ val skillView: AbstractPaginatedSurfView = paginatedSurfView("aaa") {
 
     onOpen {
         modifyContainer {
-            header(skillExperienceState[this].skill.niceName)
+            header(
+                skillExperienceState[this].skill.menuTitle(SurfTranslationsApi.language(player))
+            )
         }
     }
 }

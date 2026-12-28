@@ -1,7 +1,7 @@
 package dev.slne.surf.skill.core.paper.stats
 
 import dev.slne.surf.api.core.messages.adventure.key
-import dev.slne.surf.core.api.common.SurfCoreApi
+import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.skill.api.paper.experience.SkillExperience
 import dev.slne.surf.stats.api.SurfStatsApi
 import dev.slne.surf.stats.api.model.PlayerStats

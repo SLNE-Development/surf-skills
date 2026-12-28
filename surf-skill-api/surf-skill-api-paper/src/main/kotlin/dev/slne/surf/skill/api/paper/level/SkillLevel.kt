@@ -13,8 +13,9 @@ interface SkillLevel {
     val skill: Skill
     val level: Int
 
-    val description: (LoreBuilder.() -> Unit)?
-    fun buildLore(experience: SkillExperience): ObjectList<Component>
+    /** Extra lore lines of this level; receives the viewer's language (`de`, `en`). */
+    val description: (LoreBuilder.(language: String) -> Unit)?
+    fun buildLore(experience: SkillExperience, language: String): ObjectList<Component>
 
     val rewards: @Unmodifiable ObjectList<LevelReward>
 

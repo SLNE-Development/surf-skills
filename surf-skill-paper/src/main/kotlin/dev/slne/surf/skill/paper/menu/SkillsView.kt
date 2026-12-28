@@ -1,6 +1,5 @@
 package dev.slne.surf.skill.paper.menu
 
-import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.paper.builder.displayName
 import dev.slne.surf.api.paper.inventory.framework.dsl.layout
 import dev.slne.surf.api.paper.inventory.framework.dsl.layoutSlot
@@ -8,6 +7,8 @@ import dev.slne.surf.api.paper.inventory.framework.dsl.onItemClick
 import dev.slne.surf.api.paper.inventory.framework.dsl.openForPlayer
 import dev.slne.surf.api.paper.inventory.framework.view.*
 import dev.slne.surf.api.paper.inventory.framework.view.container.dsl.blockRow
+import dev.slne.surf.api.paper.inventory.framework.view.container.dsl.header
+import dev.slne.surf.core.api.i18n.SurfTranslationsApi
 import dev.slne.surf.api.paper.inventory.framework.view.icon.ViewIconColor
 import dev.slne.surf.api.paper.inventory.framework.view.icon.ViewIconType
 import dev.slne.surf.api.paper.inventory.framework.view.icon.viewIcon
@@ -70,7 +71,8 @@ val skillsView: AbstractSurfView = surfView("Skills") {
                 }
 
         return skillProgressWithSkill to skillProgressWithSkill.skill.displayItemStack(
-            skillProgressWithSkill
+            skillProgressWithSkill,
+            SurfTranslationsApi.language(player)
         )
     }
 
@@ -87,12 +89,19 @@ val skillsView: AbstractSurfView = surfView("Skills") {
             }
     }
 
+    onOpen {
+        modifyContainer {
+            header(SurfTranslationsApi.translate(player, "skills.menu.title"))
+        }
+    }
+
     onFirstRender {
+        val language = SurfTranslationsApi.language(player)
+        val closeName = SurfTranslationsApi.translate(language, "skills.menu.close")
+
         layoutSlot('X') {
             withItem(MenuHeads.CROSS.apply {
-                displayName {
-                    primary("Schliessen".toSmallCaps())
-                }
+                displayName(closeName)
             })
         }
 
@@ -107,9 +116,7 @@ val skillsView: AbstractSurfView = surfView("Skills") {
         renderSlot(EnchantingSkill::class, 'N')
 
         layoutSlot('S', viewIcon(ViewIconType.COG, ViewIconColor.YELLOW) {
-            displayName {
-                primary("Einstellungen".toSmallCaps())
-            }
+            displayName(SurfTranslationsApi.translate(language, "skills.menu.settings"))
         }).onItemClick {
             openForPlayer(
                 skillSettingsView,
@@ -121,9 +128,7 @@ val skillsView: AbstractSurfView = surfView("Skills") {
         }
 
         layoutSlot('X', viewIcon(ViewIconType.CROSS, ViewIconColor.RED) {
-            displayName {
-                primary("Schliessen".toSmallCaps())
-            }
+            displayName(closeName)
         }).onItemClick {
             closeForPlayer()
         }

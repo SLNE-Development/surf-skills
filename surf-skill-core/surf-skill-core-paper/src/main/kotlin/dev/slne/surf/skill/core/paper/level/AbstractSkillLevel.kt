@@ -1,11 +1,11 @@
 package dev.slne.surf.skill.core.paper.level
 
-import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.core.util.freeze
 import dev.slne.surf.api.core.util.mutableObjectListOf
 import dev.slne.surf.api.core.util.objectListOf
 import dev.slne.surf.api.core.util.toObjectList
 import dev.slne.surf.api.paper.builder.LoreBuilder
+import dev.slne.surf.core.api.i18n.SurfTranslationsApi
 import dev.slne.surf.skill.api.paper.Skill
 import dev.slne.surf.skill.api.paper.experience.SkillExperience
 import dev.slne.surf.skill.api.paper.level.SkillLevel
@@ -13,6 +13,7 @@ import dev.slne.surf.skill.api.paper.level.reward.LevelReward
 import dev.slne.surf.skill.core.paper.AbstractSkill
 import dev.slne.surf.skill.core.paper.level.explanation.ExplanationLoreBuilder
 import dev.slne.surf.skill.core.paper.level.explanation.PerLevelExplanationLoreBuilder
+import dev.slne.surf.skill.core.paper.levelUpValue
 import it.unimi.dsi.fastutil.objects.ObjectList
 import net.kyori.adventure.text.Component
 import org.bukkit.entity.Player
@@ -21,7 +22,7 @@ fun skillLevel(
     skill: Skill,
     level: Int,
     rewards: ObjectList<LevelReward>.() -> Unit = {},
-    description: (LoreBuilder.() -> Unit)? = null,
+    description: (LoreBuilder.(language: String) -> Unit)? = null,
 ) = object : AbstractSkillLevel(
     skill = skill,
     level = level,
@@ -35,62 +36,63 @@ fun skillLevel(
 open class AbstractSkillLevel(
     override val skill: Skill,
     override val level: Int,
-    override val description: (LoreBuilder.() -> Unit)? = null,
+    override val description: (LoreBuilder.(language: String) -> Unit)? = null,
 ) : SkillLevel {
     private val _rewards = buildRewards()
     override val rewards get() = _rewards.freeze()
 
-    override fun buildLore(experience: SkillExperience): ObjectList<Component> {
+    override fun buildLore(experience: SkillExperience, language: String): ObjectList<Component> {
         return LoreBuilder().apply {
             emptyLine()
-            buildDescriptionLore()
-            buildLevelExplanationLore(experience)
-            buildRewardLore()
+            buildDescriptionLore(language)
+            buildLevelExplanationLore(experience, language)
+            buildRewardLore(language)
             emptyLine()
-            buildAbilityLore()
+            buildAbilityLore(language)
         }.build().toObjectList()
     }
 
-    private fun LoreBuilder.buildLevelExplanationLore(experience: SkillExperience) {
+    private fun LoreBuilder.buildLevelExplanationLore(
+        experience: SkillExperience,
+        language: String
+    ) {
         PerLevelExplanationLoreBuilder.run {
             buildExplanation(
                 experience = experience,
                 level = level,
-                amountOfBars = ExplanationLoreBuilder.AMOUNT_OF_BARS
+                amountOfBars = ExplanationLoreBuilder.AMOUNT_OF_BARS,
+                language = language
             )
         }
     }
 
-    private fun LoreBuilder.buildDescriptionLore() {
-        if (description != null) {
-            description?.invoke(this)
-            emptyLine()
-        }
+    private fun LoreBuilder.buildDescriptionLore(language: String) {
+        val description = description ?: return
+        description(language)
+        emptyLine()
     }
 
-    private fun LoreBuilder.buildRewardLore() {
+    private fun LoreBuilder.buildRewardLore(language: String) {
         if (rewards.isEmpty()) {
             return
         }
 
-        line {
-            primary("Belohnungen:".toSmallCaps())
-        }
+        +SurfTranslationsApi.translate(language, "skills.level.rewards")
         emptyLine()
 
         rewards.forEach { reward ->
             line {
                 spacer("- ")
-                append(reward.displayName)
+                append(reward.displayName(language))
             }
 
             emptyLine()
 
-            reward.description(this)
+            reward.describe(this, language)
         }
     }
 
-    private fun LoreBuilder.buildAbilityLore() {
+    private fun LoreBuilder.buildAbilityLore(language: String) {
         val skill = skill as? AbstractSkill ?: return
         val activeAbilities = skill.abilities.filter { it.isActiveAtLevel(level) }
 
@@ -98,31 +100,13 @@ open class AbstractSkillLevel(
             return
         }
 
-        line {
-            primary("Fähigkeiten:".toSmallCaps())
-        }
+        +SurfTranslationsApi.translate(language, "skills.level.abilities")
         emptyLine()
 
         activeAbilities.forEach { ability ->
-            val newValue = ability.getFormattedValue(level)
-            val isNew = !ability.isActiveAtLevel(level - 1)
-
             line {
                 spacer("- ")
-                append(ability.displayName)
-                info(": ")
-
-                if (isNew) {
-                    variableValue(newValue)
-                    spacer(" (")
-                    variableValue("NEU!")
-                    spacer(")")
-                } else {
-                    val oldValue = ability.getFormattedValue(level - 1)
-                    spacer(oldValue)
-                    info(" → ")
-                    variableValue(newValue)
-                }
+                append(ability.levelUpValue(level, language))
             }
         }
     }

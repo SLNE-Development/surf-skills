@@ -1,6 +1,5 @@
 package dev.slne.surf.skill.api.paper
 
-import dev.slne.surf.api.paper.builder.LoreBuilder
 import dev.slne.surf.skill.api.common.InternalSkillApi
 import dev.slne.surf.skill.api.common.curve.ExperienceCurve
 import dev.slne.surf.skill.api.paper.experience.SkillExperience
@@ -17,8 +16,6 @@ import java.util.*
 interface Skill : ComponentLike {
     val name: String
     val niceName: String
-    val displayName: Component
-    val lore: LoreBuilder.() -> Unit
     val material: ItemType
 
     val experienceCurve: ExperienceCurve
@@ -27,8 +24,14 @@ interface Skill : ComponentLike {
     val maxLevel: Int
     val active: Boolean
 
+    /** The skill's name rendered in [language] (`de`, `en`). */
+    fun displayName(language: String): Component
+
+    /** The title of the skill's level menu rendered in [language]. */
+    fun menuTitle(language: String): Component
+
     fun getLevels(): ObjectList<SkillLevel>
-    fun displayItemStack(progress: SkillExperience): ItemStack
+    fun displayItemStack(progress: SkillExperience, language: String): ItemStack
 
     suspend fun awardLevelUpRewards(uuid: UUID, level: Int)
 
