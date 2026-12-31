@@ -85,6 +85,7 @@ object FishingSkillListener : Listener {
     }
 
     private val killEntities = mapOf(
+        EntityType.NAUTILUS to 5,
         EntityType.SALMON to 10,
         EntityType.COD to 10,
         EntityType.TROPICAL_FISH to 10,
