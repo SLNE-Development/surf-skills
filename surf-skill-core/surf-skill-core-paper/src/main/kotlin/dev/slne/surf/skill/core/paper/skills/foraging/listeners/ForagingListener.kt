@@ -56,6 +56,31 @@ object ForagingListener : Listener {
             Material.MELON to 20
         )
 
+        /**
+         * Experience for blocks that are mined with a hoe, granted when the block is broken
+         * regardless of whether it drops an item.
+         */
+        val hoeBlocks: Map<Material, Int> = mapOf(
+            Material.OAK_LEAVES to 1,
+            Material.BIRCH_LEAVES to 1,
+            Material.SPRUCE_LEAVES to 1,
+            Material.JUNGLE_LEAVES to 1,
+            Material.ACACIA_LEAVES to 1,
+            Material.DARK_OAK_LEAVES to 1,
+            Material.PALE_OAK_LEAVES to 1,
+            Material.MANGROVE_LEAVES to 1,
+            Material.CHERRY_LEAVES to 1,
+            Material.AZALEA_LEAVES to 1,
+            Material.FLOWERING_AZALEA_LEAVES to 1,
+            Material.RED_POPLAR_LEAVES to 1,
+            Material.ORANGE_POPLAR_LEAVES to 1,
+            Material.YELLOW_POPLAR_LEAVES to 1,
+
+            Material.SCULK to 4,
+            Material.NETHER_WART_BLOCK to 4,
+            Material.WARPED_WART_BLOCK to 4
+        )
+
         val click: Map<Material, Int> = mapOf(
             Material.SWEET_BERRY_BUSH to 3,
             Material.CAVE_VINES_PLANT to 3
@@ -230,10 +255,17 @@ object ForagingListener : Listener {
             return
         }
 
-        locationsCache.put(
-            event.block.location,
-            BlockExperienceHandler.isEligibleForExperience(event.block)
-        )
+        val eligible = BlockExperienceHandler.isEligibleForExperience(event.block)
+        locationsCache.put(event.block.location, eligible)
+
+        if (!eligible) return
+
+        val xp = ForagingXp.hoeBlocks[event.block.type] ?: return
+        val player = event.player
+
+        SkillInstance.launch {
+            player.skillPlayer().incrementExperience<ForagingSkill>(xp)
+        }
     }
 
     private val locationsCache = Caffeine.newBuilder()
